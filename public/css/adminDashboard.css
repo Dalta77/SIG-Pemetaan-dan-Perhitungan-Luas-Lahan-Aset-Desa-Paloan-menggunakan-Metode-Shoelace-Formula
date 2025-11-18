@@ -1,0 +1,26 @@
+.dashboard-row {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.dashboard-row.three-cols {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+.dashboard-row > .dashboard-card {
+    flex: 1 1 calc(50% - 0.75rem); /* default 2 cards per row */
+}
+
+.dashboard-row.three-cols > .dashboard-card {
+    flex: 1 1 calc(33.333% - 1rem); /* for 3 cards */
+}
+
+@media (max-width: 768px) {
+    .dashboard-row > .dashboard-card,
+    .dashboard-row.three-cols > .dashboard-card {
+        flex: 1 1 100%;
+    }
+}

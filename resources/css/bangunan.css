@@ -1,0 +1,71 @@
+/* ====== Bangunan Table Styles ====== */
+.table-bangunan {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+}
+
+.table-bangunan thead {
+    background: #f3f4f6; /* gray-100 */
+}
+
+.table-bangunan th,
+.table-bangunan td {
+    border: 1px solid #e5e7eb; /* gray-200 */
+    padding: 12px 16px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.table-bangunan tbody tr:hover {
+    background: #f9fafb; /* gray-50 */
+}
+
+.table-bangunan img {
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.table-bangunan img:hover {
+    transform: scale(1.05);
+}
+
+.table-bangunan .btn {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 13px;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.table-bangunan .btn-edit {
+    background: #facc15; /* yellow-400 */
+    color: #1f2937; /* gray-800 */
+}
+
+.table-bangunan .btn-edit:hover {
+    background: #eab308; /* yellow-500 */
+}
+
+.table-bangunan .btn-delete {
+    background: #ef4444; /* red-500 */
+    color: #fff;
+}
+
+.table-bangunan .btn-delete:hover {
+    background: #dc2626; /* red-600 */
+}
+
+.success-alert {
+    background: #dcfce7; /* green-50 */
+    border: 1px solid #86efac; /* green-300 */
+    color: #166534; /* green-800 */
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
