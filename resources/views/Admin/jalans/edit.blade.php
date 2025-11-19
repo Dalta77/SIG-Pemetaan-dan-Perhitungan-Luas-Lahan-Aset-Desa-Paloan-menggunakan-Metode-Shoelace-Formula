@@ -1,348 +1,437 @@
 @extends('layouts.app')
 
 @section('content')
-    @push('styles')
-        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-        <style>
-            #map {
-                min-height: 500px;
-                border-radius: 14px;
-                border: 1px solid #e5e7eb;
-                box-shadow: 0 1px 6px rgba(2, 6, 23, .06);
-            }
-
-            /* Hindari img di popup ikut ter-scale Tailwind */
-            .leaflet-container img,
-            .leaflet-container canvas {
-                max-width: none !important;
-            }
-
-            /* Vertex icon (untuk marker draggable) */
-            .vtx {
-                width: 14px;
-                height: 14px;
-                border-radius: 9999px;
-                border: 2px solid #0ea5e9;
-                background: #38bdf8;
-                box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
-            }
-
-            .tooltip-dot {
-                background: rgba(255, 255, 255, .9);
-                border: 1px solid #e5e7eb;
-                border-radius: 6px;
-                padding: 0 4px;
-                font-size: 11px;
-                color: #0f172a;
-            }
-
-            .coords-table td,
-            .coords-table th {
-                border: 1px solid #e5e7eb;
-                padding: 6px 8px;
-                font-size: 12px;
-            }
-
-            .coords-table th {
-                background: #f8fafc;
-                text-align: left;
-            }
-        </style>
-    @endpush
-
-    <div class="max-w-5xl mx-auto p-6 space-y-5">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Edit Jalan</h2>
-                <p class="text-slate-500 text-sm">Perbarui nama, alamat, garis, dan foto.</p>
-            </div>
-            <a href="{{ route('admin.jalans.index') }}"
-                class="px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">Kembali</a>
+    <div class="max-w-6xl mx-auto py-6 px-4 sm:px-6">
+        <!-- Header -->
+        <div class="mb-6">
+            <h1 class="text-2xl font-semibold text-slate-800 mb-2">
+                Edit Data Jalan
+            </h1>
+            <p class="text-slate-600 text-sm">
+                Perbarui informasi dan koordinat jalan yang sudah ada
+            </p>
         </div>
 
         @if ($errors->any())
-            <div class="p-3 rounded-lg bg-rose-50 text-rose-700 ring-1 ring-rose-200">
-                <b>Periksa input:</b>
-                <ul class="list-disc ml-5">
-                    @foreach ($errors->all() as $e)
-                        <li>{{ $e }}</li>
+            <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div class="flex items-center mb-1">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                    <span class="font-medium">Terdapat kesalahan dalam pengisian form</span>
+                </div>
+                <ul class="list-disc list-inside ml-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
                     @endforeach
                 </ul>
             </div>
         @endif
 
-        <div class="bg-white rounded-2xl shadow ring-1 ring-slate-100 overflow-hidden">
-            <form action="{{ route('admin.jalans.update', $jalan) }}" method="POST" enctype="multipart/form-data"
-                onsubmit="return onSubmitForm()">
-                @csrf @method('PUT')
+        <!-- Form Container -->
+        <form method="POST" action="{{ route('admin.jalans.update', $jalan) }}" enctype="multipart/form-data"
+            class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            @csrf
+            @method('PUT')
 
-                <div class="grid md:grid-cols-2 gap-5 p-5">
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Jalan *</label>
-                        <input type="text" name="name" value="{{ old('name', $jalan->name) }}" required
-                            class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2">
+            <!-- Form Sections -->
+            <div class="divide-y divide-slate-100">
+                <!-- Informasi Dasar -->
+                <div class="p-6">
+                    <h2 class="text-lg font-medium text-slate-800 mb-4 pb-2 border-b border-slate-100">
+                        Informasi Dasar
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">
+                                Nama Jalan <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" name="name" value="{{ old('name', $jalan->name) }}"
+                                class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm p-3 border shadow-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">
+                                Panjang (m)
+                            </label>
+                            <input type="text" name="panjang" id="inpPanjang"
+                                value="{{ old('panjang', $jalan->panjang) }}" placeholder="otomatis jika dikosongkan" readonly
+                                class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm p-3 border shadow-sm">
+                            <p class="text-xs text-slate-500 mt-2">
+                                Nilai akan dihitung ulang dari garis pada peta jika dibiarkan kosong.
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">Alamat</label>
-                        <input type="text" name="alamat" value="{{ old('alamat', $jalan->alamat) }}"
-                            class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2">
+
+                    <div class="mt-5">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Alamat / Keterangan
+                        </label>
+                        <textarea name="alamat" rows="3"
+                            class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm p-3 border shadow-sm">{{ old('alamat', $jalan->alamat) }}</textarea>
                     </div>
                 </div>
 
-                <div class="px-5">
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">Gambar di Peta</label>
-                    <div class="flex flex-wrap gap-2 mb-2">
-                        <button type="button" id="btnUndo"
-                            class="px-3 py-2 rounded bg-slate-100 hover:bg-slate-200">Undo</button>
-                        <button type="button" id="btnClear"
-                            class="px-3 py-2 rounded bg-slate-100 hover:bg-slate-200">Bersihkan</button>
-                    </div>
-                    <p class="text-xs text-slate-500">Klik peta untuk menambah titik. Klik kanan pada peta = undo. <span
-                            class="font-medium">Alt+Klik</span> pada titik = hapus titik.</p>
-                </div>
+                <!-- Peta dan Foto -->
+                <div class="p-6">
+                    <h2 class="text-lg font-medium text-slate-800 mb-4 pb-2 border-b border-slate-100">
+                        Peta dan Foto
+                    </h2>
 
-                <div id="map" style="height:500px; width:100%"></div>
-
-                <div class="grid md:grid-cols-3 gap-5 p-5">
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">Panjang (m)</label>
-                        <input type="number" step="0.01" name="panjang" id="inpPanjang"
-                            value="{{ old('panjang', $jalan->panjang) }}"
-                            class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2"
-                            placeholder="otomatis jika dikosongkan">
-                        <p class="text-[11px] text-slate-500 mt-1">Jika dikosongkan, akan diisi otomatis dari hasil
-                            perhitungan.</p>
-                    </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">Foto Jalan</label>
-                        <input type="file" name="foto_jalan" accept="image/*"
-                            class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2">
-                        @if ($jalan->foto_jalan)
-                            <div class="mt-2">
-                                <img src="{{ Storage::url($jalan->foto_jalan) }}" alt="foto"
-                                    class="h-24 w-32 object-cover rounded border">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="block text-sm font-medium text-slate-700">
+                                    Peta Jalan (klik untuk menambah titik)
+                                </label>
+                                <div class="flex space-x-2">
+                                    <button type="button" id="btnClearPoints"
+                                        class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                            </path>
+                                        </svg>
+                                        Hapus Titik
+                                    </button>
+                                    <button type="button" id="btnFitBounds"
+                                        class="inline-flex items-center px-3 py-1.5 rounded-lg bg-indigo-600 text-xs font-medium text-white hover:bg-indigo-700 shadow-sm transition-colors">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4">
+                                            </path>
+                                        </svg>
+                                        Fokus Garis
+                                    </button>
+                                </div>
                             </div>
-                        @endif
+
+                            <div class="map-container rounded-xl border border-slate-300 overflow-hidden shadow-sm">
+                                <div id="map" class="w-full h-80"></div>
+                                <div class="map-overlay">
+                                    <span class="text-slate-700">Klik peta untuk menambah titik</span>
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-slate-500 mt-2">
+                                Klik pada peta untuk menambah titik. Minimal 2 titik untuk membentuk jalan.
+                            </p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
+                                    Foto Jalan
+                                </label>
+                                @if ($jalan->foto_jalan)
+                                    <div class="mb-3 rounded-lg border border-slate-200 overflow-hidden shadow-sm">
+                                        <img src="{{ Storage::url($jalan->foto_jalan) }}" alt="Foto Jalan"
+                                            class="w-full h-40 object-cover">
+                                    </div>
+                                @endif
+                                <div class="flex items-center justify-center w-full">
+                                    <label for="foto_jalan"
+                                        class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg border-slate-300 bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors">
+                                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                            <svg class="w-8 h-8 mb-2 text-slate-500" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12">
+                                                </path>
+                                            </svg>
+                                            <p class="text-xs text-slate-500 text-center px-2">
+                                                <span class="font-medium text-indigo-600">Unggah file</span> atau seret dan
+                                                lepas
+                                            </p>
+                                            <p class="text-xs text-slate-400 mt-1">JPG, PNG (Maks. 2MB)</p>
+                                        </div>
+                                        <input id="foto_jalan" name="foto_jalan" type="file" class="hidden" />
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="pt-2">
+                                <h3 class="text-sm font-medium text-slate-700 mb-2">Koordinat Jalan</h3>
+                                <div class="border border-slate-200 rounded-lg overflow-hidden shadow-sm">
+                                    <div class="bg-slate-50 px-3 py-2 border-b border-slate-200">
+                                        <span class="text-xs font-medium text-slate-700">Daftar Titik Koordinat</span>
+                                    </div>
+                                    <div class="coord-table max-h-40 overflow-y-auto">
+                                        <table class="min-w-full text-xs" id="coordsTable">
+                                            <thead class="bg-slate-50">
+                                                <tr>
+                                                    <th class="px-3 py-2 text-left font-medium text-slate-700 w-10">#</th>
+                                                    <th class="px-3 py-2 text-left font-medium text-slate-700">Latitude
+                                                    </th>
+                                                    <th class="px-3 py-2 text-left font-medium text-slate-700">Longitude
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-slate-100">
+                                                <tr>
+                                                    <td colspan="3" class="px-3 py-4 text-center text-slate-400">
+                                                        Belum ada titik.
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-2">
+                                    Koordinat di tabel otomatis mengikuti titik pada peta. Anda juga dapat mengubah nilai
+                                    langsung di tabel untuk menggeser posisi titik.
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
+            </div>
 
-                {{-- TABEL KOORDINAT (data jalan tampil) --}}
-                <div class="px-5">
-                    <h3 class="text-sm font-semibold text-slate-700 mb-2">Koordinat Garis</h3>
-                    <div class="overflow-x-auto rounded border">
-                        <table class="min-w-full coords-table" id="coordsTable">
-                            <thead>
-                                <tr>
-                                    <th>No</th>
-                                    <th>Latitude</th>
-                                    <th>Longitude</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
+            <!-- Hidden coordinates untuk dikirim ke server -->
+            <input type="hidden" name="coordinates" id="coordsJson"
+                value="{{ old('coordinates', $coordsJson ?? json_encode($jalan->coordinates ?? [])) }}">
 
-                <input type="hidden" name="coordinates" id="coordsJson" value='@json(old('coordinates', $jalan->coordinates ?? []))'>
-
-                <div class="px-5 pb-6 border-t pt-5 flex justify-end gap-3">
-                    <a href="{{ route('admin.jalans.index') }}"
-                        class="px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">Batal</a>
-                    <button
-                        class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm">Update</button>
-                </div>
-            </form>
-        </div>
+            <!-- Action Buttons -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
+                <a href="{{ route('admin.jalans.index') }}"
+                    class="inline-flex items-center px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors">
+                    Batal
+                </a>
+                <button type="submit"
+                    class="inline-flex items-center px-4 py-2 rounded-lg bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700 shadow-sm transition-colors">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
     </div>
 @endsection
 
+@push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <style>
+        .map-container {
+            position: relative;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            font-size: 12px;
+        }
+
+        .coord-table table {
+            min-width: 100%;
+        }
+
+        .coord-input {
+            width: 100%;
+            max-width: 140px;
+        }
+    </style>
+@endpush
+
 @push('scripts')
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // --- Map base
-            const DEFAULT_CENTER = [0.333229, 109.630393];
-            const map = L.map('map', {
-                zoomControl: true
-            }).setView(DEFAULT_CENTER, 16);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 20,
-                attribution: '&copy; OpenStreetMap'
-            }).addTo(map);
-
-            // --- Model data
-            let pts = []; // Array<L.LatLng>
-            const vtxLayer = L.layerGroup().addTo(map);
-            const line = L.polyline([], {
-                color: '#f97316',
-                weight: 4,
-                opacity: .95
-            }).addTo(map);
-
-            // DOM
+        document.addEventListener('DOMContentLoaded', function() {
+            const mapEl = document.getElementById('map');
             const $len = document.getElementById('inpPanjang');
             const $coords = document.getElementById('coordsJson');
-            const $table = document.querySelector('#coordsTable tbody');
+            const btnClear = document.getElementById('btnClearPoints');
+            const btnFit = document.getElementById('btnFitBounds');
 
-            // Haversine (meter)
-            const R = 6371000,
-                RAD = Math.PI / 180;
-
-            function totalLength(latlngs) {
-                let Lm = 0;
-                for (let i = 0; i < latlngs.length - 1; i++) {
-                    const a = latlngs[i],
-                        b = latlngs[i + 1];
-                    const dLat = (b.lat - a.lat) * RAD;
-                    const dLng = (b.lng - a.lng) * RAD;
-                    const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(
-                        dLng / 2) ** 2;
-                    Lm += 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
-                }
-                return Lm;
+            if (!mapEl || !$coords) {
+                return;
             }
 
-            // Utility: buat marker draggable dengan icon bulat
-            function makeVertex(ll, idx) {
-                const m = L.marker(ll, {
-                    draggable: true,
-                    icon: L.divIcon({
-                        className: 'vtx',
-                        iconSize: [14, 14]
-                    })
-                }).addTo(vtxLayer);
+            const map = L.map(mapEl).setView([{{ config('leaflet.center_lat', 0.3332) }},
+                {{ config('leaflet.center_lng', 109.6303) }}
+            ], {{ config('leaflet.zoom', 15) }});
 
-                m.bindTooltip(String(idx + 1), {
-                    permanent: true,
-                    direction: 'top',
-                    className: 'tooltip-dot'
-                });
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
 
-                // Drag update
-                m.on('drag', (e) => {
-                    const newLL = e.target.getLatLng();
-                    pts[idx] = L.latLng(newLL.lat, newLL.lng);
-                    line.setLatLngs(pts);
-                    updateFormAndTable();
-                });
+            let pts = [];
+            const layerGroup = L.layerGroup().addTo(map);
 
-                // Alt+Click -> hapus titik
-                m.on('click', (e) => {
-                    if (e.originalEvent && (e.originalEvent.altKey || e.originalEvent.metaKey)) {
-                        pts.splice(idx, 1);
-                        redraw({
-                            fit: false
-                        });
-                    }
-                });
-
-                return m;
-            }
-
-            // Render ulang polyline + vertex + form + tabel
-            function redraw({
-                fit = false
-            } = {}) {
-                // garis
-                line.setLatLngs(pts);
-                // vertex
-                vtxLayer.clearLayers();
-                pts.forEach((p, i) => makeVertex(p, i));
-                // form + tabel
-                updateFormAndTable();
-                // fit
-                if (fit && pts.length) {
-                    try {
-                        map.fitBounds(line.getBounds(), {
-                            padding: [18, 18]
-                        });
-                    } catch (_) {}
+            function totalLength(mPoints) {
+                if (!mPoints || mPoints.length < 2) {
+                    return 0;
                 }
+                let total = 0;
+                for (let i = 0; i < mPoints.length - 1; i++) {
+                    total += mPoints[i].distanceTo(mPoints[i + 1]); // meter
+                }
+                return total;
             }
 
             function updateFormAndTable() {
                 const lm = totalLength(pts);
-                $len.placeholder = pts.length >= 2 ? lm.toFixed(2) : 'otomatis jika dikosongkan';
-                $coords.value = JSON.stringify(pts.map(p => [p.lat, p.lng]));
 
-                // tabel: input editable
-                $table.innerHTML = pts.map((p, i) =>
-                    `<tr>
-            <td class="text-slate-700">${i+1}</td>
-            <td><input type="text" step="0.000001" data-idx="${i}" data-type="lat"
-                value="${p.lat.toFixed(6)}" class="coord-input w-28 px-2 py-1 border rounded"></td>
-            <td><input type="text" step="0.000001" data-idx="${i}" data-type="lng"
-                value="${p.lng.toFixed(6)}" class="coord-input w-28 px-2 py-1 border rounded"></td>
-         </tr>`
-                ).join('') || `<tr><td colspan="3" class="text-slate-400">Belum ada titik.</td></tr>`;
+                if ($len) {
+                    if (!$len.value) { // kalau user tidak isi manual
+                        $len.placeholder = pts.length >= 2 ? lm.toFixed(2) : 'otomatis jika dikosongkan';
+                    }
+                }
 
-                // tambahkan event ke input koordinat
+                if ($coords) {
+                    const arr = pts.map(p => [p.lat, p.lng]);
+                    $coords.value = JSON.stringify(arr);
+                }
+
+                const $tableBody = document.querySelector('#coordsTable tbody');
+                if (!$tableBody) {
+                    return;
+                }
+
+                if (!pts.length) {
+                    $tableBody.innerHTML = `<tr>
+            <td colspan="3" class="px-3 py-4 text-center text-slate-400">Belum ada titik.</td>
+        </tr>`;
+                    return;
+                }
+
+                $tableBody.innerHTML = pts.map((p, i) =>
+                    `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 text-slate-700 text-center">${i + 1}</td>
+            <td class="px-3 py-2">
+                <input type="text"
+                       data-idx="${i}" data-type="lat"
+                       value="${p.lat.toFixed(6)}"
+                       class="coord-input px-2 py-1 border border-slate-300 rounded text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+            </td>
+            <td class="px-3 py-2">
+                <input type="text"
+                       data-idx="${i}" data-type="lng"
+                       value="${p.lng.toFixed(6)}"
+                       class="coord-input px-2 py-1 border border-slate-300 rounded text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+            </td>
+        </tr>`
+                ).join('');
+
                 document.querySelectorAll('.coord-input').forEach(inp => {
                     inp.addEventListener('change', (e) => {
                         const idx = parseInt(e.target.dataset.idx);
                         const type = e.target.dataset.type;
                         const val = parseFloat(e.target.value);
                         if (!isNaN(val) && pts[idx]) {
-                            if (type === "lat") pts[idx].lat = val;
-                            if (type === "lng") pts[idx].lng = val;
-                            redraw(); // refresh polyline + markers
+                            if (type === 'lat') pts[idx].lat = val;
+                            if (type === 'lng') pts[idx].lng = val;
+                            redraw(); // refresh polyline & tabel
                         }
                     });
                 });
             }
 
-            // Interaksi peta
-            map.on('click', (e) => {
+            function redraw(options = {}) {
+                layerGroup.clearLayers();
+
+                if (!pts.length) {
+                    updateFormAndTable();
+                    return;
+                }
+
+                const poly = L.polyline(pts, {
+                    weight: 5,
+                    color: '#4f46e5',
+                    opacity: 0.8
+                }).addTo(layerGroup);
+
+                pts.forEach(p => {
+                    L.circleMarker(p, {
+                        radius: 6,
+                        color: '#4f46e5',
+                        fillColor: '#ffffff',
+                        weight: 2,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    }).addTo(layerGroup);
+                });
+
+                if (options.fit) {
+                    map.fitBounds(poly.getBounds(), {
+                        padding: [20, 20]
+                    });
+                }
+
+                updateFormAndTable();
+            }
+
+            // Klik peta untuk tambah titik
+            map.on('click', function(e) {
                 pts.push(e.latlng);
                 redraw();
             });
-            map.on('contextmenu', () => {
-                if (pts.length) {
-                    pts.pop();
-                    redraw();
-                }
-            });
 
-            // Tombol
-            document.getElementById('btnUndo')?.addEventListener('click', () => {
-                if (pts.length) {
-                    pts.pop();
-                    redraw();
-                }
-            });
-            document.getElementById('btnClear')?.addEventListener('click', () => {
-                pts = [];
-                redraw();
-                map.setView(DEFAULT_CENTER, 16);
-            });
+            // Tombol hapus semua titik
+            if (btnClear) {
+                btnClear.addEventListener('click', function() {
+                    if (pts.length > 0) {
+                        if (confirm('Anda yakin ingin menghapus semua titik?')) {
+                            pts = [];
+                            redraw();
+                        }
+                    }
+                });
+            }
+
+            // Tombol fokus garis
+            if (btnFit) {
+                btnFit.addEventListener('click', function() {
+                    if (!pts.length) {
+                        alert('Belum ada titik yang ditambahkan.');
+                        return;
+                    }
+                    redraw({
+                        fit: true
+                    });
+                });
+            }
 
             // Seed dari data existing
             try {
                 const seed = JSON.parse($coords.value || '[]');
                 if (Array.isArray(seed) && seed.length) {
                     pts = seed
-                        .map(([la, lo]) => L.latLng(Number(la), Number(lo)))
-                        .filter(ll => !isNaN(ll.lat) && !isNaN(ll.lng));
-                    redraw({
-                        fit: true
-                    });
+                        .map(function(pair) {
+                            if (!Array.isArray(pair) || pair.length < 2) return null;
+                            const la = Number(pair[0]);
+                            const lo = Number(pair[1]);
+                            if (isNaN(la) || isNaN(lo)) return null;
+                            return L.latLng(la, lo);
+                        })
+                        .filter(Boolean);
+
+                    if (pts.length) {
+                        redraw({
+                            fit: true
+                        });
+                    } else {
+                        updateFormAndTable();
+                    }
                 } else {
                     updateFormAndTable();
                 }
-            } catch (_) {
+            } catch (err) {
+                console.error('Gagal parse coordinates JSON:', err);
                 updateFormAndTable();
-            }
-
-            // Submit guard
-            window.onSubmitForm = function() {
-                if (pts.length < 2) {
-                    alert('Minimal 2 titik untuk garis jalan.');
-                    return false;
-                }
-                if (!$len.value && pts.length >= 2) {
-                    $len.value = totalLength(pts).toFixed(2);
-                }
-                return true;
             }
         });
     </script>

@@ -27,7 +27,6 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-
     Route::resource('assets', AsetController::class)->only(['index', 'create', 'store', 'destroy']);
     Route::post('assets/{asset}/submit-approval', [AsetController::class, 'submitApproval'])->name('assets.submitApproval');
     Route::resource('areas', AreaController::class);

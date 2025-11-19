@@ -73,11 +73,27 @@
         {{-- peta --}}
         <div id="map" style="height: 500px; width: 100%; border-radius: 12px; border: 1px solid #e5e7eb;"></div>
 
-
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3">
                 <div class="text-slate-700 font-semibold">Tabel Aset</div>
-                <div class="text-xs text-slate-500">Klik “Ajukan Approval” untuk kirim ke Kepala Desa</div>
+
+                {{-- FORM SEARCH --}}
+                <form method="GET" class="flex items-center gap-2">
+                    <div class="relative">
+                        <input type="text" name="q" value="{{ request('q') }}"
+                            placeholder="Cari nama / kategori / alamat..."
+                            class="pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-2 text-slate-400 text-xs">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                    </div>
+                    <button type="submit"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs hover:bg-slate-900">
+                        Cari
+                    </button>
+                </form>
+
+                {{-- DROPDOWN TAMBAH DATA --}}
                 <div x-data="{ open: false }" class="relative inline-block text-left">
                     <button @click="open = !open"
                         class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm text-xs">
@@ -212,10 +228,14 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            const hasSearch = @json(request()->filled('q'));
+            const focusedAssetId = @json($focusedAssetId ?? null);
+
             const center = [0.3332294286137364, 109.63039335458583];
             const map = L.map('map', {
                 scrollWheelZoom: true
             }).setView(center, 13);
+
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 20
             }).addTo(map);
@@ -225,7 +245,7 @@
             const polylines = @json($polylines);
 
             const group = L.featureGroup();
-            const layerByAssetId = {}; // mapping asset_id -> layer
+            const layerByAssetId = {}; 
 
             const safe = s => (s ?? '').toString().replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -260,6 +280,7 @@
             // === Polygon (Area) ===
             (polygons || []).forEach(a => {
                 if (!Array.isArray(a.coords) || a.coords.length < 3) return;
+
                 const poly = L.polygon(a.coords, {
                     color: '#10b981',
                     weight: 2,
@@ -294,6 +315,7 @@
             // === Polyline (Jalan) ===
             (polylines || []).forEach(j => {
                 if (!Array.isArray(j.coords) || j.coords.length < 2) return;
+
                 const line = L.polyline(j.coords, {
                     color: '#2563eb',
                     weight: 3
@@ -331,7 +353,6 @@
                 });
             }
 
-            // Klik baris tabel → fokus ke aset di peta
             document.querySelectorAll('tr.asset-row').forEach(row => {
                 row.addEventListener('click', e => {
                     // Kalau kliknya di button/form/link, jangan geser map
@@ -380,6 +401,31 @@
                     }
                 });
             });
+
+            // === Jika ada pencarian, fokus otomatis ke aset pertama di hasil ===
+            if (hasSearch && focusedAssetId && layerByAssetId[focusedAssetId]) {
+                const layer = layerByAssetId[focusedAssetId];
+
+                // highlight baris di tabel
+                const row = document.querySelector(`tr.asset-row[data-asset-id="${focusedAssetId}"]`);
+                if (row) {
+                    document.querySelectorAll('tr.asset-row').forEach(r => r.classList.remove('bg-slate-100'));
+                    row.classList.add('bg-slate-100');
+                }
+
+                // atur view peta
+                if (typeof layer.getBounds === 'function') {
+                    map.fitBounds(layer.getBounds(), {
+                        padding: [30, 30]
+                    });
+                } else if (typeof layer.getLatLng === 'function') {
+                    map.setView(layer.getLatLng(), 18);
+                }
+
+                if (typeof layer.openPopup === 'function') {
+                    layer.openPopup();
+                }
+            }
         });
     </script>
 @endpush
