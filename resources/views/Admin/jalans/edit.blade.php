@@ -58,7 +58,8 @@
                                 Panjang (m)
                             </label>
                             <input type="text" name="panjang" id="inpPanjang"
-                                value="{{ old('panjang', $jalan->panjang) }}" placeholder="otomatis jika dikosongkan" readonly
+                                value="{{ old('panjang', $jalan->panjang) }}" placeholder="otomatis jika dikosongkan"
+                                readonly
                                 class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm p-3 border shadow-sm">
                             <p class="text-xs text-slate-500 mt-2">
                                 Nilai akan dihitung ulang dari garis pada peta jika dibiarkan kosong.
@@ -190,9 +191,9 @@
                 </div>
             </div>
 
-            <!-- Hidden coordinates untuk dikirim ke server -->
             <input type="hidden" name="coordinates" id="coordsJson"
-                value="{{ old('coordinates', $coordsJson ?? json_encode($jalan->coordinates ?? [])) }}">
+                value="{{ old('coordinates', $coordsJson ?? '[]') }}">
+
 
             <!-- Action Buttons -->
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">

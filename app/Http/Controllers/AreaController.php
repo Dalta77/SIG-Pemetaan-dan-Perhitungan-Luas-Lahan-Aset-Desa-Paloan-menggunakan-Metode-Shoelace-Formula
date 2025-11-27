@@ -9,14 +9,11 @@ use Illuminate\Support\Facades\Auth;
 
 class AreaController extends Controller
 {
-    /**
-     * Tampilkan daftar area.
-     */
+
     public function index()
     {
         $items = Area::with('asset')->latest()->paginate(10);
 
-        // Format polygon untuk peta
         $polygons = $items->map(function ($area) {
             return [
                 'id'     => $area->id,
@@ -39,12 +36,11 @@ class AreaController extends Controller
         return view('admin.areas.create');
     }
 
-    /**
-     * Simpan area baru.
-     */
+
     public function store(Request $request)
     {
         $request->validate([
+
             'nama'        => 'required|string|max:255',
             'alamat'      => 'nullable|string',
             'coordinates' => 'required|json',
@@ -65,9 +61,6 @@ class AreaController extends Controller
             ? $request->file('foto_aset')->store('areas', 'public')
             : null;
 
-        /**
-         * STEP 1: Buat Asset
-         */
         $asset = Asset::create([
             'nama'       => $request->nama,
             'kategori'   => 'area',
@@ -75,9 +68,6 @@ class AreaController extends Controller
             'status'     => 'draft',
         ]);
 
-        /**
-         * STEP 2: Simpan data area dan aset_id
-         */
         Area::create([
             'asset_id'   => $asset->id,
             'nama'       => $request->nama,
@@ -179,8 +169,7 @@ class AreaController extends Controller
             return 0;
         }
 
-        // Shoelace
-        $R = 6371000; // meter
+        $R = 6371000;
         $refLat = deg2rad($normalized[0]['lat']);
         $refLng = deg2rad($normalized[0]['lng']);
 

@@ -130,8 +130,7 @@
                         class="px-6 py-3 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-gray-100 shadow-lg text-center">Lihat
                         Peta</a>
                     <a href="{{ route('login') }}"
-                        class="px-6 py-3 bg-yellow-400 text-indigo-800 font-semibold rounded-lg hover:bg-yellow-500 shadow-lg text-center">Masuk
-                        ke Sistem</a>
+                        class="px-6 py-3 bg-yellow-400 text-indigo-800 font-semibold rounded-lg hover:bg-yellow-500 shadow-lg text-center">Login</a>
                 </div>
             </div>
             <div class="flex-1">

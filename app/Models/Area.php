@@ -8,7 +8,7 @@ class Area extends Model
 {
     protected $fillable = [
         'asset_id',
-        'name',
+        'nama',
         'alamat',
         'foto_aset',
         'coordinates',
